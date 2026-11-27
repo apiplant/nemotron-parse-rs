@@ -13,6 +13,10 @@ use std::{
     sync::{Arc, Mutex, mpsc},
 };
 
+fn default_device() -> &'static str {
+    if cfg!(feature = "cuda") { "auto" } else { "cpu" }
+}
+
 #[derive(Parser)]
 #[command(
     name = "nemotron-parse-rs",
@@ -20,8 +24,8 @@ use std::{
     about = "Rust document parsing tools for NVIDIA Nemotron 3.5 Parse"
 )]
 struct Args {
-    /// CPU or CUDA preprocessing. CUDA accelerates only the patchify/normalize step.
-    #[arg(long, global = true, env = "NEMOTRON_DEVICE", default_value = "cpu")]
+    /// Select CPU or CUDA. CUDA builds use CUDA when available and otherwise fall back to CPU.
+    #[arg(long, global = true, env = "NEMOTRON_DEVICE", default_value_t = default_device().to_string())]
     device: String,
     #[arg(long, global = true, env = "NEMOTRON_MODELS_DIR", default_value_os_t = default_models_dir())]
     models_dir: PathBuf,

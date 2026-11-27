@@ -143,10 +143,20 @@ impl CandleNemotron {
     }
 }
 
-/// Select the native model device from the CLI/server's `cpu` or `cuda` choice.
+/// Select the native model device from the CLI/server's `auto`, `cpu`, or `cuda` choice.
 pub fn model_device(name: &str) -> Result<Device> {
     match name {
         "cpu" => Ok(Device::Cpu),
+        "auto" => {
+            #[cfg(feature = "cuda")]
+            {
+                Ok(Device::new_cuda(0).unwrap_or(Device::Cpu))
+            }
+            #[cfg(not(feature = "cuda"))]
+            {
+                Ok(Device::Cpu)
+            }
+        }
         "cuda" => {
             #[cfg(feature = "cuda")]
             {
@@ -157,6 +167,6 @@ pub fn model_device(name: &str) -> Result<Device> {
                 bail!("this binary was built without CUDA; rebuild with --features cuda")
             }
         }
-        _ => bail!("device must be cpu or cuda"),
+        _ => bail!("device must be auto, cpu, or cuda"),
     }
 }

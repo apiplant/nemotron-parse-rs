@@ -68,18 +68,15 @@ impl PreparedPage {
 
 /// Apply the released processor's image contract and pack 16×16 channel-first patches.
 pub fn prepare_page(input: &[u8], device: &str) -> Result<PreparedPage> {
-    if !matches!(device, "cpu" | "cuda") {
-        bail!("device must be cpu or cuda");
-    }
-    if device == "cuda" && !cfg!(feature = "cuda") {
-        bail!("this binary was built without CUDA; rebuild with --features cuda");
-    }
+    let device = model::model_device(device)?;
     let (original_size, content_size, canvas_size, patch_grid, padded) = prepare_page_image(input)?;
-    let patches = match device {
-        "cpu" => preprocess::patchify(&padded),
+    let patches = if device.is_cuda() {
         #[cfg(feature = "cuda")]
-        "cuda" => preprocess_cuda::patchify(padded)?,
-        _ => unreachable!("device validated above"),
+        { preprocess_cuda::patchify(padded)? }
+        #[cfg(not(feature = "cuda"))]
+        { bail!("CUDA preprocessing requires a build with --features cuda") }
+    } else {
+        preprocess::patchify(&padded)
     };
     Ok(PreparedPage {
         original_size,

@@ -16,7 +16,7 @@ Download the public model and build the BF16 Candle cache with the Rust converte
 nemotron-parse-rs fetch
 ```
 
-Parse an image to JSON with the CPU backend:
+Parse an image to JSON. CUDA feature builds use CUDA automatically when available; other builds use CPU:
 
 ```sh
 nemotron-parse-rs parse page.png > page.json
@@ -25,11 +25,11 @@ nemotron-parse-rs parse document.pdf --page 2 > page-2.json
 nemotron-parse-rs render-pdf document.pdf pages/
 ```
 
-On a supported NVIDIA GPU, use the CUDA build for patch packing and FlashAttention:
+On a supported NVIDIA GPU, build with CUDA for GPU inference, patch packing, and FlashAttention. The binary picks CUDA automatically when it can initialize the GPU. Use `--device cpu` to force CPU or `--device cuda` to require CUDA:
 
 ```sh
 cargo build --release --locked --features cuda
-nemotron-parse-rs --device cuda parse page.png > page.json
+nemotron-parse-rs parse page.png > page.json
 ```
 
 With the pinned `cudarc` 0.19.10, the project selects CUDA 13.4 bindings by default; those bindings build against the installed CUDA 13.5 toolkit. Set `CUDARC_CUDA_VERSION` to the installed toolkit version for older CUDA toolkits (for example, `12010` for CUDA 12.1).
@@ -42,7 +42,7 @@ Additional utilities:
 
 ```sh
 nemotron-parse-rs prepare page.png
-nemotron-parse-rs --device cuda prepare page.png --patches page.f32
+nemotron-parse-rs prepare page.png --patches page.f32
 nemotron-parse-rs postprocess page.raw page.json --width 1664 --height 2048
 nemotron-parse-rs serve --addr 127.0.0.1:8080
 ```

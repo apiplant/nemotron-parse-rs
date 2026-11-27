@@ -1,6 +1,6 @@
 # nemotron-parse-rs
 
-[Project site](https://nemotron-parse-rs-website.pages.dev/) · [Examples](https://nemotron-parse-rs-website.pages.dev/examples) · [Documentation](https://nemotron-parse-rs-website.pages.dev/docs)
+[Project site](https://nemotron-parse-rs.apiplant.com/) · [Examples](https://nemotron-parse-rs.apiplant.com/examples) · [Documentation](https://nemotron-parse-rs.apiplant.com/docs)
 
 Rust CLI, local ntex API, and SolidJS interface for [NVIDIA Nemotron 3.5 Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse).
 

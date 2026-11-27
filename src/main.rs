@@ -122,7 +122,6 @@ struct ParsedPdfPage {
 
 struct PrepareJob {
     bytes: Vec<u8>,
-    device: String,
     reply: futures_channel::oneshot::Sender<Result<serde_json::Value>>,
 }
 
@@ -288,12 +287,18 @@ async fn serve(
         .checked_mul(1024 * 1024)
         .ok_or_else(|| anyhow::anyhow!("--max-upload-mib is too large"))?;
     let model_cache_display = models_dir.display().to_string();
+    let selected_device = model::model_device(&device)?;
+    eprintln!(
+        "nemotron-parse-rs selected {}",
+        if selected_device.is_cuda() { "CUDA" } else { "CPU" }
+    );
+    let preprocess_device = selected_device.clone();
     let (worker_tx, worker_rx) = mpsc::sync_channel::<PrepareJob>(queue_size);
     std::thread::Builder::new()
         .name("nemotron-preprocess".into())
         .spawn(move || {
             for job in worker_rx {
-                let result = prepare_page(&job.bytes, &job.device).and_then(|page| {
+                let result = prepare_page_on_device(&job.bytes, &preprocess_device).and_then(|page| {
                     serde_json::to_value(PreparedSummary {
                         original_size: page.original_size,
                         content_size: page.content_size,
@@ -310,12 +315,10 @@ async fn serve(
     let (parse_tx, parse_rx) = mpsc::sync_channel::<ParseJob>(queue_size);
     let model_status = Arc::new(Mutex::new("loading".to_owned()));
     let worker_status = model_status.clone();
-    let worker_device = device.clone();
     std::thread::Builder::new()
         .name("nemotron-inference".into())
         .spawn(move || {
-            let engine = model::model_device(&worker_device)
-                .and_then(|device| CandleNemotron::from_dir(&models_dir, device));
+            let engine = CandleNemotron::from_dir(&models_dir, selected_device);
             if let Ok(mut status) = worker_status.lock() {
                 *status = match &engine {
                     Ok(_) => "ready".to_owned(),
@@ -333,10 +336,8 @@ async fn serve(
     let tx_prepare = worker_tx.clone();
     let tx_parse = parse_tx.clone();
     let health_status = model_status.clone();
-    let server_device = device.clone();
     let server = web::HttpServer::new(async move |_| {
         let prepare_worker = tx_prepare.clone();
-        let request_device = server_device.clone();
         let parse_worker = tx_parse.clone();
         let health_status = health_status.clone();
         web::App::new()
@@ -369,7 +370,6 @@ async fn serve(
                         body,
                         prepare_worker.clone(),
                         max_upload_bytes,
-                        request_device.clone(),
                     )
                 },
             )))
@@ -428,13 +428,12 @@ async fn prepare(
     mut body: web::types::Payload,
     worker: mpsc::SyncSender<PrepareJob>,
     max_upload: usize,
-    device: String,
 ) -> web::HttpResponse {
     let bytes = match collect_body(&mut body, max_upload).await {
         Ok(bytes) => bytes,
         Err(response) => return response,
     };
-    run_prepare(bytes, worker, device).await
+    run_prepare(bytes, worker).await
 }
 
 async fn render_pdf_preview(
@@ -521,13 +520,11 @@ async fn postprocess(mut body: web::types::Payload, max_upload: usize) -> web::H
 async fn run_prepare(
     bytes: Vec<u8>,
     worker: mpsc::SyncSender<PrepareJob>,
-    device: String,
 ) -> web::HttpResponse {
     let (tx, rx) = futures_channel::oneshot::channel();
     if worker
         .try_send(PrepareJob {
             bytes,
-            device,
             reply: tx,
         })
         .is_err()

@@ -7,7 +7,7 @@ license = "MIT"
 readme = "README.md"
 repository = "https://github.com/apiplant/nemotron-parse-rs"
 homepage = "https://nemotron-parse-rs.apiplant.com"
-include = ["Cargo.toml", "README.md", "LICENSE", "src/**", "ui/**"]
+exclude = [".cargo/**", ".github/**", "docs/**", "packaging/**", "scripts/**", "studio/**", "website/**", "target/**", "models/**", "node_modules/**"]
 
 [[bin]]
 name = "nemotron-parse-rs"

@@ -48,6 +48,12 @@ jobs:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: "-C target-feature=+fp16"
     steps:
       - uses: actions/checkout@v4
+      - name: Install protobuf compiler
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - name: Install protobuf compiler
+        if: runner.os == 'macOS'
+        run: brew install protobuf
       - uses: actions/download-artifact@v4
         with:
           name: solidjs-ui
@@ -88,7 +94,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends curl build-essential pkg-config ca-certificates git
+          apt-get install -y --no-install-recommends curl build-essential pkg-config ca-certificates git protobuf-compiler
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
@@ -135,7 +141,7 @@ jobs:
     container: archlinux:base-devel
     steps:
       - name: Install build tools
-        run: pacman -Sy --noconfirm --needed rust cuda git
+        run: pacman -Sy --noconfirm --needed rust cuda git protobuf
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
@@ -361,6 +367,8 @@ jobs:
       CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install protobuf compiler
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Publish crate

@@ -18,6 +18,12 @@ jobs:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: "-C target-feature=+fp16"
     steps:
       - uses: actions/checkout@v4
+      - name: Install protobuf compiler
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - name: Install protobuf compiler
+        if: runner.os == 'macOS'
+        run: brew install protobuf
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}

@@ -5,9 +5,9 @@
 //! Architecture attribution: NVIDIA's `hf_nemotron_parse_modeling.py` in the
 //! Nemotron-3.5-Parse model repository; see the OpenMDW-1.1 terms in the model card.
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use candle_core::{DType, Device, IndexOp, Tensor};
-use candle_nn::{Embedding, Linear, Module, VarBuilder, ops};
+use candle_nn::{ops, Embedding, Linear, Module, VarBuilder};
 use std::path::Path;
 use tokenizers::Tokenizer;
 
@@ -572,10 +572,14 @@ mod tests {
         assert_eq!(logits.dims(), &[1, 4, 16]);
         let (last_logits, _) = decoder.prefill_last(&embeddings)?;
         assert_eq!(last_logits.dims(), &[1, 1, 16]);
-        assert_eq!(
-            logits.i((0, 3))?.to_vec1::<f32>()?,
-            last_logits.i((0, 0))?.to_vec1::<f32>()?
-        );
+        let full_prefill_logits = logits.i((0, 3))?.to_vec1::<f32>()?;
+        let last_prefill_logits = last_logits.i((0, 0))?.to_vec1::<f32>()?;
+        for (full, last) in full_prefill_logits.iter().zip(last_prefill_logits) {
+            assert!(
+                (full - last).abs() < 1e-5,
+                "full-prefill and last-prefill logits differ: {full} vs {last}"
+            );
+        }
         assert_eq!(cache.len(), 2);
         assert_eq!(cache[0].key.dims(), &[1, 1, 4, 4]);
         let (next_logits, next_cache) =

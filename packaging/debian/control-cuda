@@ -1,0 +1,15 @@
+Package: nemotron-parse-rs-cuda
+Version: @VERSION@
+Section: graphics
+Priority: optional
+Architecture: amd64
+Maintainer: ApiPlant <releases@apiplant.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6 (>= 2.35), libcuda1
+Conflicts: nemotron-parse-rs
+Replaces: nemotron-parse-rs
+Provides: nemotron-parse-rs
+Homepage: https://nemotron-parse-rs.apiplant.com
+Description: Rust document parsing tools with CUDA model attention
+ Native Candle document parsing with CUDA patch packing and FlashAttention.
+ Requires a compatible NVIDIA host driver and CUDA runtime.

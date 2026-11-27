@@ -1,0 +1,22 @@
+# Maintainer: ApiPlant <releases@apiplant.com>
+pkgname=nemotron-parse-rs-cuda
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Rust document parsing tools for NVIDIA Nemotron 3.5 Parse (CUDA build)"
+arch=('x86_64')
+url="https://nemotron-parse-rs.apiplant.com"
+license=('MIT')
+depends=('glibc' 'nvidia-utils' 'cuda')
+provides=('nemotron-parse-rs')
+conflicts=('nemotron-parse-rs')
+# @ARCHIVE_PREFIX@ is the Arch-built CUDA archive when that job succeeded, or
+# the generic CUDA archive when rolling Arch broke it. The workflow fills this
+# in together with the version and checksum.
+source=("nemotron-parse-rs-cuda-$pkgver-x86_64.tar.gz::https://github.com/apiplant/nemotron-parse-rs/releases/download/v$pkgver/@ARCHIVE_PREFIX@-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('@SHA_LINUX_X86_64_CUDA@')
+options=('!strip' '!debug')
+
+package() {
+  install -Dm755 "$srcdir/nemotron-parse-rs" "$pkgdir/usr/bin/nemotron-parse-rs"
+  install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/doc/nemotron-parse-rs-cuda/README.md"
+}

@@ -1,0 +1,16 @@
+/target
+/.venv
+/.wrangler
+/models
+*.png
+*.jpg
+*.jpeg
+*.webp
+/studio/node_modules
+/studio/dist
+
+/website/node_modules
+/website/dist
+/website/.wrangler
+!/website/public/media/
+!/website/public/media/**

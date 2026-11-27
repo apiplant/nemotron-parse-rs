@@ -1,0 +1,12 @@
+Package: nemotron-parse-rs
+Version: @VERSION@
+Section: graphics
+Priority: optional
+Architecture: @ARCH@
+Maintainer: ApiPlant <releases@apiplant.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6 (>= @GLIBC@)
+Homepage: https://nemotron-parse-rs.apiplant.com
+Description: Rust tools for NVIDIA Nemotron 3.5 Parse
+ Parse document images with the native Candle vision and text model.
+ Also serves the embedded UI and local HTTP API.

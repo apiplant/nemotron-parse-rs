@@ -1,0 +1,63 @@
+{
+  "page_count": 2,
+  "pages": [
+    {
+      "document": {
+        "blocks": [
+          {
+            "bbox": [
+              0.06350000202655792,
+              0.391400009393692,
+              0.573199987411499,
+              0.6726999878883362
+            ],
+            "bbox_pixels": [
+              25,
+              70,
+              229,
+              121
+            ],
+            "class": "Text",
+            "text": "Alpha page"
+          }
+        ],
+        "image_size": [
+          400,
+          180
+        ],
+        "markdown": "Alpha page",
+        "warnings": []
+      },
+      "page": 1
+    },
+    {
+      "document": {
+        "blocks": [
+          {
+            "bbox": [
+              0.007799999788403511,
+              0.0,
+              0.9990000128746033,
+              0.9976999759674072
+            ],
+            "bbox_pixels": [
+              1,
+              0,
+              160,
+              359
+            ],
+            "class": "Text",
+            "text": "Beta page"
+          }
+        ],
+        "image_size": [
+          160,
+          360
+        ],
+        "markdown": "Beta page",
+        "warnings": []
+      },
+      "page": 2
+    }
+  ]
+}

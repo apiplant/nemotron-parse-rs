@@ -1,0 +1,17 @@
+# Maintainer: ApiPlant <releases@apiplant.com>
+pkgname=nemotron-parse-rs
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Rust document parsing tools for NVIDIA Nemotron 3.5 Parse"
+arch=('x86_64')
+url="https://nemotron-parse-rs.apiplant.com"
+license=('MIT')
+depends=('glibc')
+source=("nemotron-parse-rs-$pkgver-x86_64.tar.gz::https://github.com/apiplant/nemotron-parse-rs/releases/download/v$pkgver/nemotron-parse-rs-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('@SHA_LINUX_X86_64@')
+options=('!strip' '!debug')
+
+package() {
+  install -Dm755 "$srcdir/nemotron-parse-rs" "$pkgdir/usr/bin/nemotron-parse-rs"
+  install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/doc/nemotron-parse-rs/README.md"
+}

@@ -2,6 +2,8 @@
 
 [Project site](https://nemotron-parse-rs-website.pages.dev/) · [Examples](https://nemotron-parse-rs-website.pages.dev/examples) · [Documentation](https://nemotron-parse-rs-website.pages.dev/docs)
 
+Cloudflare Pages builds `website/` from the `main` branch on each push.
+
 Rust CLI, local ntex API, and SolidJS interface for [NVIDIA Nemotron 3.5 Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse).
 
 This project has a native Candle execution path for the released model: NaViT preprocessing, the 27-block C-RADIOv4-SO400M vision encoder and neck, the causal GQA decoder, greedy token generation, and output parsing. On an RTX 4090, one 64×16 fixture produced the same six generated IDs in the CUDA Rust CLI and BF16 Transformers reference, including EOS, and one parsed `Page-footer` block with no warnings. Ten warm Python in-process requests measured 18.815 ms median (18.458–19.117 ms); ten warm Rust `/parse` requests measured 9.724 ms median (9.346–11.145 ms). These timings cover one tiny fixture and have different request boundaries; they do not establish general performance or model-wide output parity. See [port status](docs/candle-port-status.md) and [performance status](docs/performance.md).

@@ -67,6 +67,20 @@ audio { display: block; width: 100%; max-width: 35rem; }
 .capabilities article p, .home-start p { margin-top: .55rem; }
 .home-start { margin-block: 3.5rem; display: grid; gap: .9rem 2rem; align-items: center; grid-template-columns: 1fr minmax(0, 1fr); }
 .home-start a { justify-self: start; }
+.home-install { margin-block: 3.5rem; scroll-margin-top: 5rem; }
+.install-heading { max-width: 52rem; display: grid; gap: .55rem; margin-bottom: 1.15rem; }
+.install-heading h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.install-heading p:last-child { max-width: 44rem; }
+.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: .8rem; }
+.install-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
+.install-card header { display: grid; gap: .15rem; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
+.install-card h3 { margin: 0; font-size: .95rem; }
+.install-card header span { color: var(--muted); font-size: .76rem; }
+.install-card pre { min-height: 0; border: 0; border-radius: 0; background: transparent; padding: .85rem 1rem; font: .8rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.install-card code { font: inherit; }
+.install-more { margin-top: .8rem; font-size: .86rem; }
+.install-more a { text-decoration: none; font-weight: 650; }
+.docs-install-grid { margin-top: .25rem; }
 code { font-family: var(--mono); font-size: .9em; }
 pre { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); overflow: auto; line-height: 1.7; }
 .page-head { padding-block: clamp(2.4rem, 6vw, 4.5rem) 1.7rem; }
@@ -89,6 +103,7 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-block: 1.25rem
 footer span { margin-inline-end: auto; }
 @media (max-width: 46rem) {
   .hero, .home-start, .docs-layout { grid-template-columns: minmax(0, 1fr); }
+  .install-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .capabilities { grid-template-columns: 1fr; }
   .capabilities article + article { border-inline-start: 0; border-top: 1px solid var(--line); }
   .docs-layout { gap: .5rem; }
@@ -97,6 +112,8 @@ footer span { margin-inline-end: auto; }
   .docs-layout .page-head { padding-top: 1.45rem; }
 }
 @media (max-width: 32rem) {
+  .install-grid { grid-template-columns: minmax(0, 1fr); }
+  .install-card pre { min-height: 0; }
   .header-inner { flex-wrap: wrap; padding: .5rem 0; }
   .header-inner nav { order: 3; flex-basis: 100%; }
   .header-inner nav a:first-child { margin-left: -.45rem; }

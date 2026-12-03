@@ -8,6 +8,47 @@ This project has a native Candle execution path for the released model: NaViT pr
 
 The runtime is one Rust executable. It serves the embedded SolidJS tool and owns model loading and inference; it does not launch Python, Node, ONNX Runtime, vLLM, or another model service. Model weights are downloaded into a cache separately and are not bundled into the executable.
 
+## Install
+
+Install the CPU build with Homebrew, apt, or pacman. Add the signed ApiPlant
+repository once for apt or pacman. The model downloads separately when you run
+`nemotron-parse-rs fetch`.
+
+### Homebrew
+
+macOS Apple Silicon and Linux:
+
+```sh
+brew tap apiplant/tap
+brew install apiplant/tap/nemotron-parse-rs
+```
+
+### Debian and Ubuntu
+
+```sh
+curl -fsSL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main' | sudo tee /etc/apt/sources.list.d/apiplant.list >/dev/null
+sudo apt update
+sudo apt install nemotron-parse-rs
+```
+
+On Linux x86_64, install `nemotron-parse-rs-cuda` instead for the CUDA build.
+It requires a compatible NVIDIA driver and CUDA runtime.
+
+### Arch Linux
+
+```sh
+curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
+keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
+sudo pacman-key --add /tmp/apiplant.gpg
+sudo pacman-key --finger "$keyid" && sudo pacman-key --lsign-key "$keyid"
+printf '\n[apiplant]\nSigLevel = Required DatabaseOptional\nServer = https://apiplant.github.io/pacman/$arch\n' | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Sy nemotron-parse-rs
+```
+
+Install `nemotron-parse-rs-cuda` on Arch Linux x86_64 for CUDA support. CPU and
+CUDA release archives are also available on the [GitHub releases page](https://github.com/apiplant/nemotron-parse-rs/releases).
+
 ## Commands
 
 Download the public model and build the BF16 Candle cache with the Rust converter:
@@ -76,7 +117,7 @@ curl --data-binary @page.png \
 
 The default upload limit is 50 MiB. Configure it with `--max-upload-mib` / `NEMOTRON_MAX_UPLOAD_MIB`; configure worker queue length with `--queue-size` / `NEMOTRON_QUEUE_SIZE`. Bind to localhost unless a trusted access layer protects the service.
 
-## Build and package
+## Build from source
 
 ```sh
 cargo build --release --locked
